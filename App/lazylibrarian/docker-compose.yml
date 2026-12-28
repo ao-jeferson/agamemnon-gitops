@@ -1,0 +1,24 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  lazylibrarian:
+    image: lscr.io/linuxserver/lazylibrarian:latest
+    container_name: lazylibrarian
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /srv/stacks/lazylibrarian/config:/config
+      - /srv/stacks/lazylibrarian/downloads:/downloads
+      - /srv/stacks/lazylibrarian/books:/books
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.lazylibrarian.rule=Host(`lazylibrarian.cerbero.top`)"
+      - "traefik.http.routers.lazylibrarian.entrypoints=web"
+      - "traefik.http.services.lazylibrarian.loadbalancer.server.port=5299"
