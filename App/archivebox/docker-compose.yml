@@ -1,0 +1,22 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  archivebox:
+    image: archivebox/archivebox:latest
+    container_name: archivebox
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /srv/stacks/archivebox/data:/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.archivebox.rule=Host(`archivebox.cerbero.top`)"
+      - "traefik.http.routers.archivebox.entrypoints=web"
+      - "traefik.http.services.archivebox.loadbalancer.server.port=5797"
