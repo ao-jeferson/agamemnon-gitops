@@ -1,0 +1,22 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  convertx:
+    image: ghcr.io/c4illin/convertx:latest
+    container_name: convertx
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /srv/stacks/convertx/data:/app/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.convertx.rule=Host(`convertx.cerbero.top`)"
+      - "traefik.http.routers.convertx.entrypoints=web"
+      - "traefik.http.services.convertx.loadbalancer.server.port=3000"
