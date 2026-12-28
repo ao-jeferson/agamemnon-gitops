@@ -1,0 +1,22 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  libretranslate:
+    image: libretranslate/libretranslate:latest
+    container_name: libretranslate
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /srv/stacks/libretranslate/local:/home/libretranslate/.local
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.libretranslate.rule=Host(`libretranslate.cerbero.top`)"
+      - "traefik.http.routers.libretranslate.entrypoints=web"
+      - "traefik.http.services.libretranslate.loadbalancer.server.port=5000"
