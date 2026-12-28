@@ -1,0 +1,23 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  anchor-notes:
+    image: ghcr.io/zhfahim/anchor:latest
+    container_name: anchor-notes
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /srv/stacks/anchor-notes/data:/data
+      - /srv/stacks/anchor-notes/postgresql:/var/lib/postgresql
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.anchor-notes.rule=Host(`anchor-notes.cerbero.top`)"
+      - "traefik.http.routers.anchor-notes.entrypoints=web"
+      - "traefik.http.services.anchor-notes.loadbalancer.server.port=3000"
