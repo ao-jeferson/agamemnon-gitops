@@ -1,0 +1,23 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  emby:
+    image: lscr.io/linuxserver/emby:latest
+    container_name: emby
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /srv/stacks/emby/config:/config
+      - /srv/stacks/emby/data:/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.emby.rule=Host(`emby.cerbero.top`)"
+      - "traefik.http.routers.emby.entrypoints=web"
+      - "traefik.http.services.emby.loadbalancer.server.port=8096"
