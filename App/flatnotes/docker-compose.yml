@@ -1,0 +1,23 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  flatnotes:
+    image: dullage/flatnotes:latest
+    container_name: flatnotes
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+      FLATNOTES_AUTH_TYPE: "none"
+    volumes:
+      - /srv/stacks/flatnotes/data:/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.flatnotes.rule=Host(`flatnotes.cerbero.top`)"
+      - "traefik.http.routers.flatnotes.entrypoints=web"
+      - "traefik.http.services.flatnotes.loadbalancer.server.port=8080"
