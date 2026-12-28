@@ -1,0 +1,22 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  psitransfer:
+    image: psitrax/psitransfer:latest
+    container_name: psitransfer
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /srv/stacks/psitransfer/data:/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.psitransfer.rule=Host(`psitransfer.cerbero.top`)"
+      - "traefik.http.routers.psitransfer.entrypoints=web"
+      - "traefik.http.services.psitransfer.loadbalancer.server.port=3000"
