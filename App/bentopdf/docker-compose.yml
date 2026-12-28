@@ -1,0 +1,20 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  bentopdf:
+    image: ghcr.io/alam00000/bentopdf:latest
+    container_name: bentopdf
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.bentopdf.rule=Host(`bentopdf.cerbero.top`)"
+      - "traefik.http.routers.bentopdf.entrypoints=web"
+      - "traefik.http.services.bentopdf.loadbalancer.server.port=8080"
