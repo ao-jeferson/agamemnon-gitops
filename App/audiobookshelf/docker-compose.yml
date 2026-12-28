@@ -1,0 +1,25 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  audiobookshelf:
+    image: ghcr.io/advplyr/audiobookshelf:latest
+    container_name: audiobookshelf
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /srv/stacks/audiobookshelf/config:/config
+      - /srv/stacks/audiobookshelf/metadata:/metadata
+      - /srv/stacks/audiobookshelf/audiobooks:/audiobooks
+      - /srv/stacks/audiobookshelf/podcasts:/podcasts
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.audiobookshelf.rule=Host(`audiobookshelf.cerbero.top`)"
+      - "traefik.http.routers.audiobookshelf.entrypoints=web"
+      - "traefik.http.services.audiobookshelf.loadbalancer.server.port=80"
