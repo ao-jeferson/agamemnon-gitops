@@ -1,0 +1,22 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  dispatcharr:
+    image: ghcr.io/dispatcharr/dispatcharr:latest
+    container_name: dispatcharr
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /srv/stacks/dispatcharr/data:/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dispatcharr.rule=Host(`dispatcharr.cerbero.top`)"
+      - "traefik.http.routers.dispatcharr.entrypoints=web"
+      - "traefik.http.services.dispatcharr.loadbalancer.server.port=9191"
