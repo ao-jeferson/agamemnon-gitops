@@ -1,0 +1,20 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  omnitools:
+    image: iib0011/omni-tools:latest
+    container_name: omnitools
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.omnitools.rule=Host(`omnitools.cerbero.top`)"
+      - "traefik.http.routers.omnitools.entrypoints=web"
+      - "traefik.http.services.omnitools.loadbalancer.server.port=80"
