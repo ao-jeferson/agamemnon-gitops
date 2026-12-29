@@ -1,0 +1,24 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  backrest:
+    image: garethgeorge/backrest:latest
+    container_name: backrest
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /srv/stacks/backrest/data:/data
+      - /srv/stacks/backrest/config:/config
+      - /srv/stacks/backrest/cache:/cache
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.backrest.rule=Host(`backrest.cerbero.top`)"
+      - "traefik.http.routers.backrest.entrypoints=web"
+      - "traefik.http.services.backrest.loadbalancer.server.port=9898"
