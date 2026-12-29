@@ -1,0 +1,22 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  webtop:
+    image: lscr.io/linuxserver/webtop:latest
+    container_name: webtop
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /srv/dados/verticelab-stacks/webtop/config:/config
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.webtop.rule=Host(`webtop.cerbero.top`)"
+      - "traefik.http.routers.webtop.entrypoints=web"
+      - "traefik.http.services.webtop.loadbalancer.server.port=3000"
