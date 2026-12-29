@@ -1,0 +1,23 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  wallabag:
+    image: wallabag/wallabag:latest
+    container_name: wallabag
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /srv/dados/verticelab-stacks/wallabag/data:/var/www/wallabag/data
+      - /srv/dados/verticelab-stacks/wallabag/images:/var/www/wallabag/web/assets/images
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.wallabag.rule=Host(`wallabag.cerbero.top`)"
+      - "traefik.http.routers.wallabag.entrypoints=web"
+      - "traefik.http.services.wallabag.loadbalancer.server.port=80"
