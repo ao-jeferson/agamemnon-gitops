@@ -1,0 +1,22 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  memos:
+    image: neosmemo/memos:stable
+    container_name: memos
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /srv/stacks/memos/memos:/var/opt/memos
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.memos.rule=Host(`memos.cerbero.top`)"
+      - "traefik.http.routers.memos.entrypoints=web"
+      - "traefik.http.services.memos.loadbalancer.server.port=5230"
