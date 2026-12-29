@@ -1,0 +1,22 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  droppedneedle:
+    image: droppedneedle/droppedneedle:latest
+    container_name: droppedneedle
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /srv/stacks/droppedneedle/data:/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.droppedneedle.rule=Host(`droppedneedle.cerbero.top`)"
+      - "traefik.http.routers.droppedneedle.entrypoints=web"
+      - "traefik.http.services.droppedneedle.loadbalancer.server.port=8688"
