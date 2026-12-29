@@ -1,0 +1,23 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  booklore:
+    image: ghcr.io/booklore-app/booklore:latest
+    container_name: booklore
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /srv/stacks/booklore/data:/app/data
+      - /srv/stacks/booklore/bookdrop:/bookdrop
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.booklore.rule=Host(`booklore.cerbero.top`)"
+      - "traefik.http.routers.booklore.entrypoints=web"
+      - "traefik.http.services.booklore.loadbalancer.server.port=6060"
