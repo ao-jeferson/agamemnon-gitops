@@ -19,4 +19,4 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.watchyourlan.rule=Host(`watchyourlan.cerbero.top`)"
       - "traefik.http.routers.watchyourlan.entrypoints=web"
-      - "traefik.http.services.watchyourlan.loadbalancer.server.port=8840"
+      - "traefik.http.services.watchyourlan.loadbalancer.server.port=8841"
