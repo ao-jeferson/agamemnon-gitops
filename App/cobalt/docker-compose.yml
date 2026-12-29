@@ -1,0 +1,22 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  cobalt:
+    image: ghcr.io/imputnet/cobalt:latest
+    container_name: cobalt
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /srv/dados/verticelab-stacks/cobalt/data:/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.cobalt.rule=Host(`cobalt.cerbero.top`)"
+      - "traefik.http.routers.cobalt.entrypoints=web"
+      - "traefik.http.services.cobalt.loadbalancer.server.port=9000"
