@@ -1,0 +1,23 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  wallos:
+    image: bellamy/wallos:latest
+    container_name: wallos
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /srv/stacks/wallos/db:/var/www/html/db
+      - /srv/stacks/wallos/logos:/var/www/html/images/uploads/logos
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.wallos.rule=Host(`wallos.cerbero.top`)"
+      - "traefik.http.routers.wallos.entrypoints=web"
+      - "traefik.http.services.wallos.loadbalancer.server.port=80"
