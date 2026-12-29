@@ -1,0 +1,23 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  cup-updates:
+    image: ghcr.io/sergi0g/cup:latest
+    container_name: cup-updates
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /srv/stacks/cup-updates/data:/data
+    privileged: true
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.cup-updates.rule=Host(`cup-updates.cerbero.top`)"
+      - "traefik.http.routers.cup-updates.entrypoints=web"
+      - "traefik.http.services.cup-updates.loadbalancer.server.port=8000"
