@@ -1,0 +1,22 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  whoogle:
+    image: benbusby/whoogle-search:latest
+    container_name: whoogle
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /srv/stacks/whoogle/config:/config
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.whoogle.rule=Host(`whoogle.cerbero.top`)"
+      - "traefik.http.routers.whoogle.entrypoints=web"
+      - "traefik.http.services.whoogle.loadbalancer.server.port=5000"
