@@ -1,0 +1,26 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      # Ollama roda no Mac M1 Max
+      OLLAMA_BASE_URL: "http://192.168.0.5:11434"
+      # Chave SSH restrita da ferramenta Homelab Ops (ver ops/README.md).
+      # O arquivo ops_key NAO vai para o git: fica so no host, em /srv/stacks/open-webui/ops/
+      OPS_SSH_KEY: "/app/backend/data/ops_key"
+    volumes:
+      - /srv/stacks/open-webui/data:/app/backend/data
+      - /srv/stacks/open-webui/ops/ops_key:/app/backend/data/ops_key:ro
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.open-webui.rule=Host(`chat-ai.cerbero.top`)"
+      - "traefik.http.routers.open-webui.entrypoints=web"
+      - "traefik.http.services.open-webui.loadbalancer.server.port=8080"
