@@ -4,7 +4,7 @@ networks:
 
 services:
   lazylibrarian:
-    image: lscr.io/linuxserver/lazylibrarian:latest
+    image: lscr.io/linuxserver/lazylibrarian:latest@sha256:cfe221615aa7ae957ae8b00dcdc77863085a83e44620db0fc6be1a967de4c603
     container_name: lazylibrarian
     restart: unless-stopped
     networks:
