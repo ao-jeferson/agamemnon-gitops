@@ -4,7 +4,7 @@ networks:
 
 services:
   webtop:
-    image: lscr.io/linuxserver/webtop:latest
+    image: lscr.io/linuxserver/webtop:latest@sha256:911f82450d51c91453393b425e3b3d3ff24acbc2f2ca9b5a54901945d8c94ea6
     container_name: webtop
     restart: unless-stopped
     networks:
