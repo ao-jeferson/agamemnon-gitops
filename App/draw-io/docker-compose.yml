@@ -1,0 +1,20 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  draw-io:
+    image: jgraph/drawio:latest
+    container_name: draw-io
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.draw-io.rule=Host(`draw-io.cerbero.top`)"
+      - "traefik.http.routers.draw-io.entrypoints=web"
+      - "traefik.http.services.draw-io.loadbalancer.server.port=8080"
