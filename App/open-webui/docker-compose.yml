@@ -11,8 +11,11 @@ services:
       - proxy
     environment:
       TZ: "America/Sao_Paulo"
-      # Ollama roda no Mac M1 Max
-      OLLAMA_BASE_URL: "http://192.168.0.5:11434"
+      # oMLX roda no Mac M1 Max, exposto so na tailnet (forwarder 100.79.25.63:18000 -> 127.0.0.1:8000)
+      ENABLE_OLLAMA_API: "false"
+      OPENAI_API_BASE_URL: "http://100.79.25.63:18000/v1"
+      # Chave do oMLX: fica so no .env do host (chmod 600), nunca no git. Ver .env.example
+      OPENAI_API_KEY: "${OMLX_API_KEY}"
       # Chave SSH restrita da ferramenta Homelab Ops (ver ops/README.md).
       # O arquivo ops_key NAO vai para o git: fica so no host, em /srv/stacks/open-webui/ops/
       OPS_SSH_KEY: "/app/backend/data/ops_key"
