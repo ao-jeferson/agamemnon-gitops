@@ -1,0 +1,22 @@
+networks:
+  proxy:
+    external: true
+
+services:
+  tdarr:
+    image: ghcr.io/haveagitgat/tdarr:latest
+    container_name: tdarr
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      TZ: "America/Sao_Paulo"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - /srv/stacks/tdarr/data:/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.tdarr.rule=Host(`tdarr.cerbero.top`)"
+      - "traefik.http.routers.tdarr.entrypoints=web"
+      - "traefik.http.services.tdarr.loadbalancer.server.port=8265"
