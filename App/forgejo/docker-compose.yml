@@ -1,0 +1,113 @@
+# Forgejo no Agamemnon — espelho dos repos do GitHub + registro de imagens
+# + runner isolado. Desenho e passo a passo: README.md desta pasta.
+#
+# Acesso PRIVADO: as portas nascem presas em 127.0.0.1. Quem expõe para
+# você (e só para a sua rede) é o Tailscale Serve no host, com HTTPS:
+#   tailscale serve --bg http://127.0.0.1:3000
+# Nada aqui entra no Traefik/cloudflared: sem exposição pública.
+#
+# Segredos: nenhum neste arquivo. O .env real fica só no host
+# (/srv/stacks/forgejo/.env), fora do Git. Ver .env.example.
+
+services:
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:15
+    container_name: forgejo
+    restart: unless-stopped
+    networks:
+      - forgejo-net
+    environment:
+      TZ: "America/Sao_Paulo"
+      USER_UID: "1000"
+      USER_GID: "1000"
+      # Banco SQLite dentro do volume /data (sem container de banco).
+      FORGEJO__database__DB_TYPE: "sqlite3"
+      # Endereço privado (Tailscale). Ajuste no .env do host:
+      # FORGEJO_DOMAIN=agamemnon.<sua-tailnet>.ts.net
+      FORGEJO__server__DOMAIN: "${FORGEJO_DOMAIN:-agamemnon.local}"
+      FORGEJO__server__ROOT_URL: "https://${FORGEJO_DOMAIN:-agamemnon.local}/"
+      FORGEJO__server__HTTP_PORT: "3000"
+      FORGEJO__server__SSH_DOMAIN: "${FORGEJO_DOMAIN:-agamemnon.local}"
+      FORGEJO__server__SSH_PORT: "2222"
+      FORGEJO__server__SSH_LISTEN_PORT: "22"
+      # Instalação travada: sem tela de instalador; o admin nasce por CLI
+      # (ver README). Cadastro fechado, só admin, nada visível sem login.
+      FORGEJO__security__INSTALL_LOCK: "true"
+      FORGEJO__service__DISABLE_REGISTRATION: "true"
+      FORGEJO__service__REQUIRE_SIGNIN_VIEW: "true"
+      FORGEJO__service__DEFAULT_KEEP_EMAIL_PRIVATE: "true"
+      FORGEJO__repository__DEFAULT_PRIVATE: "private"
+      FORGEJO__repository__ENABLE_PUSH_CREATE_USER: "false"
+      # Espelhos pull: sincroniza sozinho; intervalo padrão de 8h.
+      FORGEJO__mirror__DEFAULT_INTERVAL: "8h"
+      FORGEJO__mirror__MIN_INTERVAL: "10m"
+      # Registro de pacotes/imagens (o Orfeu puxa daqui na prova).
+      FORGEJO__packages__ENABLED: "true"
+      # Actions ligado; quem executa é o runner isolado abaixo.
+      FORGEJO__actions__ENABLED: "true"
+    volumes:
+      - /srv/stacks/forgejo/data:/data
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      # Só loopback por padrão. Para SSH git pela rede local/Tailscale,
+      # troque FORGEJO_BIND no .env pelo IP do Tailscale do Agamemnon.
+      - "${FORGEJO_BIND:-127.0.0.1}:3000:3000"
+      - "${FORGEJO_BIND:-127.0.0.1}:2222:22"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/healthz >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    labels:
+      # Fora do proxy público de propósito.
+      - "traefik.enable=false"
+
+  # Docker-in-Docker PRIVADO do runner: o código dos workflows roda aqui
+  # dentro, sem socket do Docker do host e sem volume de dados nenhum.
+  # Privileged só neste container descartável, nunca no Forgejo.
+  forgejo-dind:
+    image: docker:dind
+    container_name: forgejo-dind
+    restart: unless-stopped
+    privileged: true
+    networks:
+      - forgejo-net
+    environment:
+      DOCKER_TLS_CERTDIR: ""
+    command: ["dockerd", "-H", "tcp://0.0.0.0:2375", "--tls=false"]
+    volumes:
+      # Cache de imagens do runner; pode apagar sem perder nada.
+      - /srv/stacks/forgejo/dind:/var/lib/docker
+    healthcheck:
+      test: ["CMD-SHELL", "docker info >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  forgejo-runner:
+    image: data.forgejo.org/forgejo/runner:13
+    container_name: forgejo-runner
+    restart: unless-stopped
+    networks:
+      - forgejo-net
+    depends_on:
+      forgejo:
+        condition: service_healthy
+      forgejo-dind:
+        condition: service_healthy
+    environment:
+      # Fala com o dind privado, nunca com o Docker do host.
+      DOCKER_HOST: "tcp://forgejo-dind:2375"
+    volumes:
+      # Registro do runner (.runner) fica só no host, fora do Git.
+      - /srv/stacks/forgejo/runner-data:/data
+      - ./runner-config.yml:/data/runner-config.yml:ro
+    command: ["forgejo-runner", "daemon", "--config", "runner-config.yml"]
+
+networks:
+  # Rede só desta stack: Forgejo, runner e dind conversam entre si;
+  # nenhum outro app do Agamemnon entra aqui.
+  forgejo-net:
+    name: forgejo-net

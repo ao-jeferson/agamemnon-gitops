@@ -1,0 +1,42 @@
+# Configuração do Forgejo Runner (isolado, ver docker-compose.yml).
+# O registro (.runner, com o token do runner) fica em
+# /srv/stacks/forgejo/runner-data no host, fora do Git.
+
+log:
+  level: info
+
+runner:
+  file: .runner
+  capacity: 1
+  timeout: 3h
+  shutdown_timeout: 0s
+  insecure: false
+  fetch_timeout: 5s
+  fetch_interval: 2s
+  labels:
+    # Mesmo nome que os workflows do GitHub usam: runs-on: ubuntu-latest
+    - "ubuntu-latest:docker://ghcr.io/catthehacker/ubuntu:act-22.04"
+    - "docker:docker://node:20-bookworm"
+
+cache:
+  enabled: true
+  dir: ""
+  host: ""
+  port: 0
+  external_server: ""
+
+container:
+  # Rede criada pelo dind para cada job; nada do host entra aqui.
+  network: ""
+  enable_ipv6: false
+  # Sem privileged nos jobs: quem precisa de Docker usa o dind privado.
+  privileged: false
+  options: ""
+  workdir_parent: ""
+  valid_volumes: []
+  docker_host: "tcp://forgejo-dind:2375"
+  force_pull: false
+  force_rebuild: false
+
+host:
+  workdir_parent: ""
