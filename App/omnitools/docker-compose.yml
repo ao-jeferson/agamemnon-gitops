@@ -4,7 +4,7 @@ networks:
 
 services:
   omnitools:
-    image: iib0011/omni-tools:latest@sha256:8be39042ad7140e474553c2f3170354a7e0af4e199be7f4f8f514b79f81008b9
+    image: iib0011/omni-tools:latest@sha256:cd330309ddf4f5373b8ce71d830a6def1f4a85fd0f0cc4c23ca10c0aad55a95b
     container_name: omnitools
     restart: unless-stopped
     networks:
