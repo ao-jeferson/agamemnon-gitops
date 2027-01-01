@@ -4,7 +4,7 @@ networks:
 
 services:
   emby:
-    image: lscr.io/linuxserver/emby:latest
+    image: lscr.io/linuxserver/emby:latest@sha256:c4a09b0defcf0cab1a08021d22dbb64004f6b4140b131604ab56c7f5b2cdd6db
     container_name: emby
     restart: unless-stopped
     networks:
